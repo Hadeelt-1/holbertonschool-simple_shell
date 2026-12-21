@@ -69,10 +69,8 @@ static char *find_command(const char *command)
 			break;
 		}
 	}
-	if (path_value == NULL)
-		return (NULL);
 	entry = path_value;
-	while (1)
+	while (entry != NULL)
 	{
 		separator = strchr(entry, ':');
 		directory_length = separator ? (size_t)(separator - entry) :
@@ -83,9 +81,7 @@ static char *find_command(const char *command)
 		if (access(candidate, X_OK) == 0)
 			return (candidate);
 		free(candidate);
-		if (separator == NULL)
-			break;
-		entry = separator + 1;
+		entry = separator ? separator + 1 : NULL;
 	}
 	return (NULL);
 }
@@ -143,14 +139,11 @@ static int execute_command(char **arguments, const char *program_name,
 	char *command_path;
 	pid_t child;
 	int status;
-	char newline = 10;
-
 	command_path = find_command(arguments[0]);
 	if (command_path == NULL)
 	{
-		fprintf(stderr, "%s: %u: %s: not found", program_name,
-			line_number, arguments[0]);
-		write(STDERR_FILENO, &newline, 1);
+		fprintf(stderr, "%s: %u: %s: not found%c", program_name,
+			line_number, arguments[0], 10);
 		return (127);
 	}
 	child = fork();
@@ -163,9 +156,8 @@ static int execute_command(char **arguments, const char *program_name,
 	if (child == 0)
 	{
 		execve(command_path, arguments, environ);
-		fprintf(stderr, "%s: %u: %s: not found", program_name,
-			line_number, arguments[0]);
-		write(STDERR_FILENO, &newline, 1);
+		fprintf(stderr, "%s: %u: %s: not found%c", program_name,
+			line_number, arguments[0], 10);
 		free(command_path);
 		_exit(127);
 	}
@@ -177,8 +169,6 @@ static int execute_command(char **arguments, const char *program_name,
 	}
 	if (WIFEXITED(status))
 		return (WEXITSTATUS(status));
-	if (WIFSIGNALED(status))
-		return (128 + WTERMSIG(status));
 	return (1);
 }
 
@@ -198,8 +188,7 @@ int main(int argc, char **argv)
 	unsigned int line_number = 0;
 	int interactive, last_status = 0;
 
-	if (argc < 1 || argv == NULL || argv[0] == NULL)
-		return (1);
+	(void)argc;
 	interactive = isatty(STDIN_FILENO);
 	while (1)
 	{
@@ -212,10 +201,7 @@ int main(int argc, char **argv)
 		if (length == -1)
 			break;
 		line_number++;
-		if (length > 0 && line[length - 1] == 10)
-			line[length - 1] = 0;
-		if (length > 1 && line[length - 2] == 13)
-			line[length - 2] = 0;
+		line[length - 1] = 0;
 		arguments = parse_line(line);
 		if (arguments == NULL || arguments[0] == NULL)
 		{
