@@ -21,7 +21,10 @@ static char *join_path(const char *directory, size_t directory_length,
 	size_t command_length = strlen(command);
 	char *path;
 
-	path = malloc(directory_length + command_length + 2);
+	if (directory_length == 0)
+		path = malloc(command_length + 3);
+	else
+		path = malloc(directory_length + command_length + 2);
 	if (path == NULL)
 		return (NULL);
 	if (directory_length == 0)
