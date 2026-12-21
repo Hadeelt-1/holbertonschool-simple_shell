@@ -61,7 +61,7 @@ or when it reaches end of file (Ctrl+D).
 When a command is not found, the shell prints an error in this format:
 .PP
 .nf
-./hsh: 1: qwerty: not found
+\&./hsh: 1: qwerty: not found
 .fi
 .SH SEE ALSO
 .BR sh (1),
