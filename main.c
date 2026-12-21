@@ -105,8 +105,7 @@ static char **parse_line(char *line)
 	arguments = malloc(capacity * sizeof(*arguments));
 	if (arguments == NULL)
 		return (NULL);
-	token = strtok(line, " 	
-");
+	token = strtok(line, " 	");
 	while (token != NULL)
 	{
 		if (count + 1 >= capacity)
@@ -124,8 +123,7 @@ static char **parse_line(char *line)
 			arguments = expanded;
 		}
 		arguments[count++] = token;
-		token = strtok(NULL, " 	
-");
+		token = strtok(NULL, " 	");
 	}
 	arguments[count] = NULL;
 	return (arguments);
@@ -145,13 +143,14 @@ static int execute_command(char **arguments, const char *program_name,
 	char *command_path;
 	pid_t child;
 	int status;
+	char newline = 10;
 
 	command_path = find_command(arguments[0]);
 	if (command_path == NULL)
 	{
-		fprintf(stderr, "%s: %u: %s: not found
-", program_name,
+		fprintf(stderr, "%s: %u: %s: not found", program_name,
 			line_number, arguments[0]);
+		write(STDERR_FILENO, &newline, 1);
 		return (127);
 	}
 	child = fork();
@@ -164,9 +163,9 @@ static int execute_command(char **arguments, const char *program_name,
 	if (child == 0)
 	{
 		execve(command_path, arguments, environ);
-		fprintf(stderr, "%s: %u: %s: not found
-", program_name,
+		fprintf(stderr, "%s: %u: %s: not found", program_name,
 			line_number, arguments[0]);
+		write(STDERR_FILENO, &newline, 1);
 		free(command_path);
 		_exit(127);
 	}
@@ -213,6 +212,10 @@ int main(int argc, char **argv)
 		if (length == -1)
 			break;
 		line_number++;
+		if (length > 0 && line[length - 1] == 10)
+			line[length - 1] = 0;
+		if (length > 1 && line[length - 2] == 13)
+			line[length - 2] = 0;
 		arguments = parse_line(line);
 		if (arguments == NULL || arguments[0] == NULL)
 		{
