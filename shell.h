@@ -10,4 +10,6 @@
 
 extern char **environ;
 
+int print_env(void);
+
 #endif /* SHELL_H */

@@ -136,6 +136,8 @@ static int execute_command(char **arguments, const char *program_name,
 	pid_t child;
 	int status;
 
+	if (strcmp(arguments[0], "env") == 0)
+		return (print_env());
 	command_path = find_command(arguments[0]);
 	if (command_path == NULL)
 	{
